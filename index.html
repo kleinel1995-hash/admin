@@ -1,615 +1,327 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090909">
+<meta name="theme-color" content="#050505">
 <title>Administración | Beltresolution</title>
 <style>
 :root{
---gold:#f5c542;--gold2:#d6a323;--bg:#090909;
---panel:#141414;--ink:#f5f5f5;--muted:#999;
---line:#303030;--green:#21b878;--red:#e34c4c
+ --gold:#ffd629;--gold2:#dba915;--bg:#050505;--panel:#101010;
+ --line:#554515;--white:#fff;--muted:#a5a5a5;--green:#28c783;--red:#e34c4c
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 15%,#463713,transparent 35%),linear-gradient(145deg,#050505,#17140b)}
-.loginbox{width:min(100%,400px);padding:35px 28px;background:#111;border:1px solid #725817;border-radius:22px;box-shadow:0 25px 80px #000}
-.loginbox h1{margin:0;color:var(--gold);font-size:27px;letter-spacing:2px}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 12%,#4a3910 0,transparent 38%),#050505}
+.loginbox{width:min(100%,390px);padding:30px 25px;background:#101010;border:1px solid #8a6b13;border-radius:22px;box-shadow:0 20px 70px #000}
+.loginbox h1{color:var(--gold);letter-spacing:2px;font-size:26px;margin:0}
 .loginbox p{color:var(--muted);font-size:13px;line-height:1.6}
-.loginbox label{color:#ddd;font-size:12px}
-.loginbox input{width:100%;padding:15px;margin:10px 0 15px;background:#080808;color:white;border:1px solid #444;border-radius:11px;outline:none}
-.loginbox input:focus{border-color:var(--gold)}
-.btn{border:1px solid var(--gold);border-radius:9px;padding:11px 16px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#17120a;font-weight:800;transition:.2s}
-.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-.btn.red{background:#3a1717;color:#ff8585;border-color:#743333}
-.btn.green{background:#123b2b;color:#67e2a8;border-color:#246a4c}
-.btn.light{background:#202020;color:#ddd;border-color:#414141}
-.app{display:none;min-height:100vh}
-.sidebar{width:245px;background:#101010;border-right:1px solid #292929;position:fixed;inset:0 auto 0 0;padding:25px 16px;overflow:auto;z-index:10}
-.logo{color:var(--gold);font-weight:900;font-size:20px;letter-spacing:1.5px;padding:10px 12px 30px}
-.logo small{display:block;color:#888;font-size:9px;letter-spacing:4px;margin-top:7px}
-.sidebtn{display:flex;align-items:center;width:100%;text-align:left;padding:14px 15px;border:1px solid transparent;border-radius:10px;background:transparent;color:#aaa;margin:5px 0;transition:.2s}
-.sidebtn.active,.sidebtn:hover{background:linear-gradient(90deg,#3b3011,#211c0e);border-color:#66521b;color:var(--gold)}
-.main{margin-left:245px;padding:30px;max-width:1700px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #292929}
-.head h1{margin:0;font-size:27px;color:white}
-.hint{font-size:11px;color:#888;line-height:1.6}
-.head .hint{margin-top:7px}
-.section{display:none}
-.section.active{display:block}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
-.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,#1c1c1c,#111);border:1px solid #353535;border-radius:16px;padding:23px;box-shadow:0 8px 25px #0004}
-.stat:after{content:"";position:absolute;width:90px;height:90px;right:-30px;top:-35px;border-radius:50%;background:#d6a32312}
-.stat small{color:#aaa;font-size:12px}
-.stat strong{display:block;color:var(--gold);font-size:30px;margin-top:12px}
-.box{background:var(--panel);border:1px solid #333;border-radius:16px;padding:21px;margin:17px 0;box-shadow:0 8px 25px #0003}
-.box h2{color:#f3f3f3;font-size:18px;margin:0}
-.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-.tablewrap{overflow-x:auto;border:1px solid #303030;border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px;background:#141414}
-th,td{text-align:left;padding:15px 12px;border-bottom:1px solid #292929;vertical-align:middle}
-th{background:#202020;color:var(--gold);font-size:10px;letter-spacing:1px;text-transform:uppercase}
-td{color:#ddd}
-tbody tr:hover{background:#202019}
-tbody tr:last-child td{border-bottom:0}
-.pill{display:inline-block;padding:6px 10px;border-radius:20px;background:#292929;color:#ddd;font-size:11px;margin:2px}
-.pill.pending{background:#3d3010;color:#ffdb75}
-.pill.approved{background:#123a29;color:#6ce5a6}
-.pill.rejected,.pill.cancelled{background:#421d1d;color:#ff9696}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.actions button{font-size:11px;padding:8px 10px}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.field label{display:block;font-size:12px;color:#bbb;margin-bottom:8px}
-.field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid #3c3c3c;border-radius:9px;background:#090909;color:white;outline:none}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d6a32318}
+.loginbox label{font-size:12px;color:#ddd}
+.loginbox input{width:100%;padding:14px;margin:9px 0 15px;background:#080808;border:1px solid #454545;border-radius:10px;color:white}
+.btn{border:1px solid var(--gold);background:linear-gradient(135deg,var(--gold),var(--gold2));color:#100d04;border-radius:9px;padding:11px 16px;font-weight:800}
+.btn:hover{filter:brightness(1.1)}
+.btn.dark{background:#171717;color:#eee;border-color:#554515}
+.btn.red{background:#391818;color:#ff9999;border-color:#783434}
+.btn.green{background:#123b2a;color:#72e5ae;border-color:#276d4d}
+.app{display:none;min-height:100vh;padding-bottom:40px}
+.shell{width:min(100%,1000px);margin:auto;padding:20px 24px 50px}
+.brand{display:flex;justify-content:center;align-items:center;gap:18px;margin:5px auto 40px}
+.brand-mark{width:88px;height:88px;border:3px solid var(--gold);border-radius:25px;display:grid;place-items:center;color:var(--gold);font-size:56px;font-weight:900;box-shadow:0 0 20px #ffd62935}
+.brand-name{font-size:30px;font-weight:900;font-style:italic;letter-spacing:-1.5px}
+.brand-sub{font-size:11px;letter-spacing:7px;color:#b6a56c;text-align:center;margin-top:12px}
+.eyebrow{text-align:center;color:#c7b77e;letter-spacing:6px;font-size:14px;margin:0 0 28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 20px}
+.topbar h1{font-size:22px;margin:0}
+.topbar p{font-size:11px;color:var(--muted);margin:6px 0 0}
+.hero-card{position:relative;min-height:390px;border:5px solid var(--gold);border-radius:48px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 0 24px #ffd62925,inset 0 0 22px #ffd6290c;background:#050505;margin-bottom:60px}
+.hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.58}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0008 0%,#0000 35%,#000a 100%)}
+.hero-actions,.hero-title{position:relative;z-index:1}
+.hero-actions{display:flex;justify-content:flex-end}
+.details-btn{background:#050505c9;border:1px solid #8e7833;border-radius:30px;color:#ffe78b;padding:13px 19px;font-weight:700}
+.hero-title{align-self:flex-start;max-width:100%;border:2px solid #ffe33b;background:linear-gradient(110deg,#ffe52a,#e9b900);color:#090909;border-radius:50px;padding:15px 26px;font-weight:900;font-size:clamp(19px,4vw,31px);box-shadow:0 0 18px #ffd62955}
+.hero-title span{margin-right:9px}
+.no-image{position:absolute;inset:0;display:grid;place-items:center;color:#5b4a17;font-size:clamp(28px,7vw,70px);font-weight:900;letter-spacing:5px}
+.raffle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:50px}
+.raffle-card{border:2px solid var(--gold);border-radius:22px;overflow:hidden;background:#0b0b0b;box-shadow:0 0 14px #ffd62912}
+.raffle-card img{width:100%;height:180px;object-fit:cover;display:block;background:#111}
+.raffle-card-body{padding:16px}
+.raffle-card h3{margin:0 0 8px;font-size:18px}
+.raffle-meta{font-size:12px;color:#bbb;line-height:1.7}
+.raffle-card .btn{width:100%;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 35px}
+.tile{min-height:220px;border:5px solid #ffdc3d;background:#050505;color:white;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 10px 15px;transition:.18s}
+.tile:hover{background:#17130a;box-shadow:0 0 20px #ffd62935;transform:translateY(-2px)}
+.tile svg{width:min(100%,145px);height:135px;stroke:#ffdc3d;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tile strong{font-size:clamp(14px,2.4vw,23px);text-align:center}
+.page{display:none}.page.active{display:block}
+.panel{background:#101010;border:1px solid #3b3219;border-radius:16px;padding:19px;margin:16px 0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.panel h2{font-size:18px;margin:0}
+.muted{font-size:12px;color:var(--muted);line-height:1.6}
+.back{background:transparent;color:#ffe16b;border:1px solid #75601e;border-radius:25px;padding:9px 14px}
+.request-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.summary{background:#171717;border:1px solid #383020;border-radius:12px;padding:14px}
+.summary small{color:#aaa;font-size:11px}.summary b{display:block;color:var(--gold);font-size:22px;margin-top:7px}
+.tablewrap{overflow-x:auto;border:1px solid #393327;border-radius:11px}
+table{width:100%;min-width:690px;border-collapse:collapse;background:#101010;font-size:12px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #2b281f;vertical-align:middle}
+th{background:#1d1a12;color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+td{color:#eee}tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;background:#333;color:#ddd}
+.pill.pending{background:#49380d;color:#ffdf79}.pill.approved{background:#123d2b;color:#7ae5b1}
+.pill.rejected,.pill.cancelled{background:#461d1d;color:#ff9a9a}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions .btn{font-size:10px;padding:7px 9px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field label{display:block;color:#bbb;font-size:12px;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;background:#080808;color:white;border:1px solid #45413a;border-radius:9px;padding:12px}
 .field textarea{min-height:85px;resize:vertical}
 .field.full{grid-column:1/-1}
-input[type=checkbox]{accent-color:var(--gold)}
-.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:15px;z-index:30;backdrop-filter:blur(5px)}
-.modal.open{display:flex}
-.modalbox{background:#151515;border:1px solid #70591c;border-radius:17px;padding:23px;width:min(100%,720px);max-height:92vh;overflow:auto;box-shadow:0 20px 70px #000}
-.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #333}
-.modalhead h2{margin:0;color:var(--gold)}
-.x{border:0;background:#292929;color:white;width:35px;height:35px;border-radius:8px;font-size:23px}
-.package-row,.bank-row{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;margin:9px 0;padding:12px;background:#1c1c1c;border:1px solid #333;border-radius:10px}
-.package-row input,.bank-row input{min-width:0;padding:11px;border:1px solid #444;border-radius:8px;background:#090909;color:white}
-.winnerform{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.receipt{max-width:100%;max-height:400px;object-fit:contain;border-radius:10px;border:1px solid #444}
-@media(max-width:1000px){
-.sidebar{width:205px}
-.main{margin-left:205px;padding:22px}
-.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000d;z-index:50;padding:14px}
+.modal.open{display:flex}.modalbox{width:min(100%,720px);max-height:92vh;overflow:auto;background:#121212;border:1px solid #80651b;border-radius:16px;padding:20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-head h2{margin:0;color:var(--gold)}.close{background:#282828;color:white;border:0;border-radius:8px;width:34px;height:34px;font-size:22px}
+.package-row,.bank-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:10px;margin:8px 0;background:#1b1b1b;border:1px solid #393939;border-radius:10px}
+.package-row input,.bank-row input{min-width:0;background:#080808;color:white;border:1px solid #444;border-radius:8px;padding:10px}
+.receipt{max-width:100%;max-height:380px;object-fit:contain;border:1px solid #444;border-radius:9px}
+.winner-list img{width:45px;height:45px;object-fit:cover;border-radius:50%}
+.mobile-note{text-align:center;color:#777;font-size:10px;margin-top:25px}
 @media(max-width:650px){
-.sidebar{width:100%;height:67px;top:auto;bottom:0;left:0;right:0;padding:5px 7px;display:flex;align-items:center;justify-content:space-around;border-right:0;border-top:1px solid #59491b;background:#101010}
-.logo{display:none}
-.sidebtn{flex:1;width:auto;min-width:0;margin:0 2px;padding:10px 2px;justify-content:center;text-align:center;font-size:0;border-radius:8px}
-.sidebtn span{display:none}
-.sidebtn:before{content:attr(data-icon);font-size:19px}
-.main{margin-left:0;padding:17px 12px 90px}
-.head{align-items:flex-start;flex-direction:column;margin-bottom:18px;padding-bottom:15px}
-.head h1{font-size:23px}
-.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat{padding:15px;border-radius:12px}
-.stat strong{font-size:23px}
-.box{padding:15px;border-radius:13px}
-.boxhead{align-items:flex-start;flex-direction:column}
-.formgrid,.winnerform{grid-template-columns:1fr}
-.field.full{grid-column:auto}
-.package-row,.bank-row{grid-template-columns:1fr 1fr}
-.package-row button,.bank-row button{grid-column:1/-1}
-.modalbox{padding:17px;border-radius:14px}
-.actions button{padding:8px}
+ .shell{padding:14px 12px 35px}.brand{margin:5px auto 34px;gap:12px}.brand-mark{width:70px;height:70px;border-radius:20px;font-size:45px}.brand-name{font-size:24px}.brand-sub{font-size:9px;letter-spacing:5px}
+ .eyebrow{font-size:11px;letter-spacing:4px;margin-bottom:22px}
+ .hero-card{min-height:300px;border-width:4px;border-radius:38px;padding:20px;margin-bottom:38px}
+ .hero-title{padding:13px 18px;font-size:clamp(16px,4vw,23px)}
+ .tiles{gap:9px;margin-bottom:25px}.tile{min-height:155px;border-width:4px;padding:13px 5px 10px}.tile svg{height:95px;width:100%}.tile strong{font-size:clamp(11px,3.2vw,16px)}
+ .raffle-grid{grid-template-columns:1fr;gap:14px}.raffle-card img{height:190px}
+ .panel{padding:14px}.panel-head{align-items:flex-start;flex-direction:column}
+ .request-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.summary{padding:9px}.summary b{font-size:17px}
+ .field-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+ .package-row,.bank-row{grid-template-columns:1fr 1fr}.package-row button,.bank-row button{grid-column:1/-1}
 }
-@media(max-width:370px){
-.cards{grid-template-columns:1fr}
-.main{padding-left:9px;padding-right:9px}
-}
+@media(max-width:360px){.tile{min-height:135px}.tile svg{height:78px}.tile strong{font-size:10px}.request-summary{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <div id="login" class="login">
  <div class="loginbox">
-  <h1>BELTRESOLUTION</h1>
-  <p>Panel de administración de rifas</p>
-  <label>Contraseña</label>
-  <input id="password" type="password" placeholder="Contraseña de administrador">
+  <h1>BELTRESOLUTION</h1><p>Panel privado de administración de rifas</p>
+  <label for="password">Contraseña de administrador</label>
+  <input id="password" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password">
   <button class="btn" style="width:100%" onclick="login()">ENTRAR</button>
-  <p id="loginError"></p>
-  <p class="hint">Contraseña inicial: admin123. Cambia esta contraseña en el código antes de publicar. Este acceso local no sustituye una autenticación segura.</p>
+  <p id="loginError" role="alert"></p>
+  <p class="muted">Acceso local de demostración. Antes de publicar, reemplaza la contraseña y utiliza autenticación segura del lado del servidor.</p>
  </div>
 </div>
 
 <div id="app" class="app">
- <aside class="sidebar">
-  <div class="logo">BELTRESOLUTION<small>ADMINISTRACIÓN</small></div>
-  <button class="sidebtn active" data-tab="dashboard" data-icon="▦"><span>Resumen</span></button>
-  <button class="sidebtn" data-tab="raffles" data-icon="◇"><span>Rifas</span></button>
-  <button class="sidebtn" data-tab="requests" data-icon="▤"><span>Solicitudes</span></button>
-  <button class="sidebtn" data-tab="payments" data-icon="$"><span>Bancos y pagos</span></button>
-  <button class="sidebtn" data-tab="winners" data-icon="★"><span>Ganadores</span></button>
-  <button class="sidebtn" data-tab="numbers" data-icon="▦"><span>Números</span></button>
-  <button class="sidebtn" data-tab="settings" data-icon="⚙"><span>Configuración</span></button>
-  <button class="sidebtn" data-icon="↪" onclick="logout()"><span>Cerrar sesión</span></button>
- </aside>
-
- <main class="main">
-  <header class="head">
-   <div>
-    <h1 id="pageTitle">Resumen</h1>
-    <div class="hint">Administración local · Beltresolution</div>
-   </div>
-   <button class="btn light" onclick="refreshAll()">Actualizar</button>
+ <div class="shell">
+  <header class="brand">
+   <div class="brand-mark">B</div>
+   <div><div class="brand-name">Beltresolution</div><div class="brand-sub">R I F A S · R D</div></div>
   </header>
 
-  <section id="dashboard" class="section active">
-   <div class="cards" id="stats"></div>
-   <div class="box">
-    <div class="boxhead"><h2>Últimas solicitudes</h2><button class="btn light" onclick="tab('requests')">Ver todas</button></div>
-    <div id="recentRequests"></div>
-   </div>
-  </section>
+  <main id="homePage" class="page active">
+   <p class="eyebrow">PREMIOS Y OPORTUNIDADES ACTIVAS</p>
+   <div id="featuredRaffle"></div>
+   <div id="otherRaffles" class="raffle-grid"></div>
+   <nav class="tiles" aria-label="Administración">
+    <button class="tile" onclick="openPage('paymentsPage')">
+     <svg viewBox="0 0 150 140" aria-hidden="true"><path d="M35 20 112 10q12-1 12 11v20M35 20q-12 2-12 14v85q0 10 11 10l75-10q11-2 11-12V93"/><path d="M45 25 115 16M44 65l-17 17 18 14M27 82h45M46 111l40-5M42 102l-12 12M91 58c0-15 12-26 27-26s27 11 27 26v31c0 15-12 26-27 26S91 104 91 89z"/><path d="M108 56c0-6 4-10 10-10s10 4 10 10M118 46V39M118 67v16M106 82h24"/></svg>
+     <strong>Bancos y pagos</strong>
+    </button>
+    <button class="tile" onclick="openPage('winnersPage')">
+     <svg viewBox="0 0 150 140" aria-hidden="true"><path d="M22 18h34l27 61H49zM94 18h34L101 79H68zM58 18h35L65 79H50z"/><circle cx="75" cy="105" r="30"/><circle cx="75" cy="105" r="22"/><path d="M75 91v28M66 99h12"/></svg>
+     <strong>Ganadores</strong>
+    </button>
+    <button class="tile" onclick="openPage('settingsPage')">
+     <svg viewBox="0 0 150 140" aria-hidden="true"><path d="m75 8 13 10 17-4 7 16 17 7-2 18 12 13-9 16 2 18-18 6-8 16-18-3-13 11-13-11-18 3-8-16-18-6 2-18-9-16 12-13-2-18 17-7 7-16 17 4z"/><circle cx="75" cy="72" r="28"/><rect x="62" y="68" width="26" height="22" rx="4"/><path d="M68 68v-8a7 7 0 0 1 14 0v8M75 76v6"/></svg>
+     <strong>Configuración</strong>
+    </button>
+   </nav>
+   <div class="mobile-note">BELTRESOLUTION · ADMINISTRACIÓN</div>
+  </main>
 
-  <section id="raffles" class="section">
-   <div class="box">
-    <div class="boxhead"><h2>Administrar rifas</h2><button class="btn" onclick="openRaffle()">+ Crear rifa</button></div>
-    <div id="raffleTable"></div>
-   </div>
-  </section>
-
-  <section id="requests" class="section">
-   <div class="box">
-    <div class="boxhead">
-     <h2>Solicitudes de compra</h2>
-     <select id="requestFilter" onchange="renderRequests()" style="padding:9px;border:1px solid #444;border-radius:8px;background:#090909;color:white">
-      <option value="all">Todas</option><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="cancelled">Canceladas</option>
-     </select>
-    </div>
+  <main id="requestsPage" class="page">
+   <div class="topbar"><div><h1 id="requestPageTitle">Solicitudes</h1><p>Solicitudes correspondientes a la rifa seleccionada</p></div><button class="back" onclick="openPage('homePage')">← Volver</button></div>
+   <div class="panel">
+    <div class="panel-head"><h2 id="selectedRaffleName">Rifa</h2><select id="requestFilter" onchange="renderRequests()" style="background:#080808;color:white;border:1px solid #51451f;border-radius:8px;padding:9px"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="cancelled">Canceladas</option></select></div>
+    <div id="requestSummary" class="request-summary"></div>
     <div id="requestTable"></div>
    </div>
-  </section>
+  </main>
 
-  <section id="payments" class="section">
-   <div class="box">
-    <div class="boxhead"><h2>Bancos y métodos de pago</h2><button class="btn" onclick="addBank()">+ Agregar banco</button></div>
-    <p class="hint">Estos métodos aparecerán en la página pública si esta utiliza la clave rlrd_payment_details.</p>
-    <div id="bankEditor"></div>
-    <button class="btn" onclick="saveBanks()">Guardar métodos de pago</button>
-   </div>
-  </section>
+  <main id="paymentsPage" class="page">
+   <div class="topbar"><div><h1>Bancos y pagos</h1><p>Métodos que puede mostrar la página pública</p></div><button class="back" onclick="openPage('homePage')">← Volver</button></div>
+   <div class="panel"><div class="panel-head"><h2>Métodos de pago</h2><button class="btn" onclick="addBank()">+ Agregar banco</button></div><div id="bankEditor"></div><button class="btn" onclick="saveBanks()">Guardar métodos de pago</button></div>
+  </main>
 
-  <section id="winners" class="section">
-   <div class="box">
-    <div class="boxhead"><h2>Registrar ganador</h2></div>
-    <div class="winnerform">
-     <div class="field"><label>Nombre del ganador</label><input id="winName"></div>
-     <div class="field"><label>Rifa</label><select id="winRaffle"></select></div>
-     <div class="field"><label>Número ganador</label><input id="winNumber" placeholder="Ej. 0035"></div>
-     <div class="field"><label>Foto (opcional)</label><input id="winImage" type="file" accept="image/*"></div>
+  <main id="winnersPage" class="page">
+   <div class="topbar"><div><h1>Ganadores</h1><p>Registra y administra los ganadores de tus rifas</p></div><button class="back" onclick="openPage('homePage')">← Volver</button></div>
+   <div class="panel">
+    <h2 style="margin:0 0 16px">Registrar ganador</h2>
+    <div class="field-grid">
+     <div class="field"><label for="winName">Nombre del ganador</label><input id="winName"></div>
+     <div class="field"><label for="winRaffle">Rifa</label><select id="winRaffle"></select></div>
+     <div class="field"><label for="winNumber">Número ganador</label><input id="winNumber" placeholder="Ej. 0035"></div>
+     <div class="field"><label for="winImage">Fotografía (opcional)</label><input id="winImage" type="file" accept="image/*"></div>
     </div>
-    <button class="btn" onclick="saveWinner()">Guardar ganador</button>
+    <button class="btn" style="margin-top:14px" onclick="saveWinner()">Guardar ganador</button>
    </div>
-   <div class="box"><h2>Ganadores registrados</h2><div id="winnerTable"></div></div>
-  </section>
+   <div class="panel"><h2 style="margin-bottom:15px">Ganadores registrados</h2><div id="winnerTable"></div></div>
+  </main>
 
-  <section id="numbers" class="section">
-   <div class="box">
-    <div class="boxhead"><h2>Control de boletos</h2><select id="numberRaffle" onchange="renderNumbers()"></select></div>
-    <div id="numbersInfo"></div>
+  <main id="settingsPage" class="page">
+   <div class="topbar"><div><h1>Configuración</h1><p>Administración de rifas y respaldos</p></div><button class="back" onclick="openPage('homePage')">← Volver</button></div>
+   <div class="panel">
+    <div class="panel-head"><h2>Administrar rifas</h2><button class="btn" onclick="openRaffle()">+ Crear rifa</button></div>
+    <div id="raffleTable"></div>
    </div>
-  </section>
-
-  <section id="settings" class="section">
-   <div class="box">
-    <h2>Configuración y respaldos</h2>
-    <p class="hint">Los datos se guardan en localStorage de este navegador y origen. Exporta un respaldo regularmente.</p>
-    <button class="btn light" onclick="exportData()">Exportar respaldo JSON</button>
-    <label class="btn light">Importar respaldo<input type="file" accept=".json,application/json" onchange="importData(event)" hidden></label>
+   <div class="panel">
+    <h2>Respaldos</h2><p class="muted">Los datos se guardan en localStorage de este navegador y origen. Exporta un respaldo regularmente.</p>
+    <button class="btn dark" onclick="exportData()">Exportar respaldo JSON</button>
+    <label class="btn dark" style="display:inline-block">Importar respaldo<input type="file" accept=".json,application/json" onchange="importData(event)" hidden></label>
     <button class="btn red" onclick="clearAll()">Borrar todos los datos locales</button>
-    <p class="hint">Advertencia: borrar los datos no se puede deshacer. Descarga un respaldo primero.</p>
    </div>
-  </section>
- </main>
-</div>
-
-<div id="raffleModal" class="modal">
- <div class="modalbox">
-  <div class="modalhead"><h2 id="raffleModalTitle">Crear rifa</h2><button class="x" onclick="closeModal('raffleModal')">×</button></div>
-  <input id="rId" type="hidden">
-  <div class="formgrid">
-   <div class="field"><label>Nombre de la rifa</label><input id="rName"></div>
-   <div class="field"><label>Precio por boleto (RD$)</label><input id="rPrice" type="number" min="1"></div>
-   <div class="field"><label>Total de boletos</label><input id="rTotal" type="number" min="1"></div>
-   <div class="field"><label>Fecha del sorteo</label><input id="rDate" type="date"></div>
-   <div class="field"><label>Premio especial / adicional</label><input id="rPrize" placeholder="Ej. RD$ 10,000"></div>
-   <div class="field"><label>Números especiales (separados por coma)</label><input id="rSpecial" placeholder="0035, 0200, 1200"></div>
-   <div class="field full"><label>Descripción</label><textarea id="rDescription"></textarea></div>
-   <div class="field full"><label>Imagen (URL o subir archivo)</label><input id="rImageUrl" placeholder="https://..."><input id="rImageFile" type="file" accept="image/*"></div>
-   <div class="field full"><label><input id="rActive" type="checkbox" checked> Rifa activa y visible al público</label></div>
-  </div>
-  <h3>Combos / paquetes de boletos</h3>
-  <div id="packageEditor"></div>
-  <button class="btn light" onclick="addPackageRow()">+ Agregar paquete</button>
-  <p class="hint">Cada paquete tiene cantidad de boletos y precio total. Si no agregas paquetes, el comprador podrá elegir cantidad libre.</p>
-  <div style="margin-top:18px">
-   <button class="btn" onclick="saveRaffle()">Guardar rifa</button>
-   <button class="btn light" onclick="closeModal('raffleModal')">Cancelar</button>
-  </div>
+   <div class="panel">
+    <h2>Sesión</h2><p class="muted">Cierra el acceso al panel de administración.</p><button class="btn dark" onclick="logout()">Cerrar sesión</button>
+   </div>
+  </main>
  </div>
 </div>
 
-<div id="requestModal" class="modal">
- <div class="modalbox">
-  <div class="modalhead"><h2>Detalle de solicitud</h2><button class="x" onclick="closeModal('requestModal')">×</button></div>
-  <div id="requestDetail"></div>
+<div id="raffleModal" class="modal"><div class="modalbox">
+ <div class="modal-head"><h2 id="raffleModalTitle">Crear rifa</h2><button class="close" onclick="closeModal('raffleModal')">×</button></div>
+ <input id="rId" type="hidden">
+ <div class="field-grid">
+  <div class="field"><label>Nombre de la rifa</label><input id="rName"></div>
+  <div class="field"><label>Precio por boleto (RD$)</label><input id="rPrice" type="number" min="1"></div>
+  <div class="field"><label>Total de boletos</label><input id="rTotal" type="number" min="1"></div>
+  <div class="field"><label>Fecha del sorteo</label><input id="rDate" type="date"></div>
+  <div class="field"><label>Premio especial / adicional</label><input id="rPrize" placeholder="Ej. RD$ 10,000"></div>
+  <div class="field"><label>Números especiales separados por coma</label><input id="rSpecial" placeholder="0035, 0200, 1200"></div>
+  <div class="field full"><label>Descripción</label><textarea id="rDescription"></textarea></div>
+  <div class="field full"><label>Imagen (URL o subir archivo)</label><input id="rImageUrl" placeholder="https://..."><input id="rImageFile" type="file" accept="image/*"></div>
+  <div class="field full"><label><input id="rActive" type="checkbox" checked> Rifa activa y visible en el panel</label></div>
  </div>
-</div>
+ <h3>Paquetes de boletos</h3><div id="packageEditor"></div>
+ <button class="btn dark" onclick="addPackageRow()">+ Agregar paquete</button>
+ <p class="muted">Cada paquete contiene cantidad de boletos y precio total.</p>
+ <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="saveRaffle()">Guardar rifa</button><button class="btn dark" onclick="closeModal('raffleModal')">Cancelar</button></div>
+</div></div>
+
+<div id="requestModal" class="modal"><div class="modalbox">
+ <div class="modal-head"><h2>Detalle de solicitud</h2><button class="close" onclick="closeModal('requestModal')">×</button></div><div id="requestDetail"></div>
+</div></div>
 
 <script>
 'use strict';
-
 const K={r:'rlrd_raffles',q:'rlrd_requests',p:'rlrd_payment_details',w:'rlrd_winners'};
 const $=id=>document.getElementById(id);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-let channel;
-try{channel=new BroadcastChannel('rlrd_sync')}catch(e){channel=null}
-
-function write(k,v){
- localStorage.setItem(k,JSON.stringify(v));
- try{channel?.postMessage({key:k})}catch(e){}
-}
+let channel;try{channel=new BroadcastChannel('rlrd_sync')}catch(e){channel=null}
+function write(k,v){localStorage.setItem(k,JSON.stringify(v));try{channel?.postMessage({key:k})}catch(e){}}
 const ADMIN_PASSWORD='admin123';
 const money=n=>'RD$'+Number(n||0).toLocaleString('es-DO');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const getRequests=()=>read(K.q,[]);
 const getWinners=()=>read(K.w,[]);
+let selectedRaffleId='';
 
-function login(){
- if($('password').value===ADMIN_PASSWORD){
-  sessionStorage.setItem('rlrd_admin','1');
-  showApp();
- }else $('loginError').textContent='Contraseña incorrecta.';
-}
+function login(){if($('password').value===ADMIN_PASSWORD){sessionStorage.setItem('rlrd_admin','1');showApp()}else $('loginError').textContent='Contraseña incorrecta.'}
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-function showApp(){
- $('login').style.display='none';
- $('app').style.display='block';
- refreshAll();
-}
-function logout(){
- sessionStorage.removeItem('rlrd_admin');
- location.reload();
-}
+function showApp(){$('login').style.display='none';$('app').style.display='block';refreshAll()}
+function logout(){sessionStorage.removeItem('rlrd_admin');location.reload()}
 if(sessionStorage.getItem('rlrd_admin')==='1')showApp();
 
 function getRaffles(){
  let a=read(K.r,null);
- if(!Array.isArray(a)){
-  a=[{
-   id:'porsche-cayenne-s',name:'Porsche Cayenne S',
-   description:'Participa y conviértete en el próximo ganador.',
-   price:100,totalNumbers:10000,soldNumbers:[],sold:0,
-   image:'https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=1200&q=85',
-   active:true,drawDate:'Fecha pendiente',specialPrize:'RD$ 5,000',
-   specialNumbers:['0035','0002','0025'],
-   packages:[
-    {id:'p2',count:2,price:200},{id:'p5',count:5,price:500},
-    {id:'p10',count:10,price:1000},{id:'p20',count:20,price:1800},
-    {id:'p50',count:50,price:3500}
-   ]
-  }];
-  write(K.r,a);
- }
+ if(!Array.isArray(a)){a=[{id:'porsche-cayenne-s',name:'Porsche Cayenne S',description:'Participa y conviértete en el próximo ganador.',price:100,totalNumbers:10000,soldNumbers:[],sold:0,image:'https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=1400&q=85',active:true,drawDate:'Fecha pendiente',specialPrize:'RD$ 5,000',specialNumbers:['0035','0002','0025'],packages:[{id:'p2',count:2,price:200},{id:'p5',count:5,price:500},{id:'p10',count:10,price:1000},{id:'p20',count:20,price:1800},{id:'p50',count:50,price:3500}]}];write(K.r,a)}
  return a;
 }
-
-function tab(id){
- document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
- $(id).classList.add('active');
- document.querySelectorAll('.sidebtn[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
- $('pageTitle').textContent=({dashboard:'Resumen',raffles:'Rifas',requests:'Solicitudes',payments:'Bancos y pagos',winners:'Ganadores',numbers:'Números',settings:'Configuración'})[id];
- if(id==='requests')renderRequests();
- if(id==='raffles')renderRaffles();
- if(id==='payments')renderBanks();
- if(id==='winners')renderWinners();
- if(id==='numbers')setupNumberSelect();
-}
-document.querySelectorAll('.sidebtn[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-
-function refreshAll(){
- renderStats();renderRaffles();renderRequests();renderBanks();renderWinners();setupNumberSelect();renderRecent();
-}
+function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');if(id==='paymentsPage')renderBanks();if(id==='winnersPage')renderWinners();if(id==='settingsPage')renderRaffles()}
+function refreshAll(){renderHome();renderRaffles();renderBanks();renderWinners();if(selectedRaffleId&&$('requestsPage').classList.contains('active'))renderRequests()}
 function soldCount(r){return (r.soldNumbers||[]).length||Number(r.sold||0)}
-function renderStats(){
- const r=getRaffles(),q=getRequests();
- $('stats').innerHTML=[
- ['Rifas',r.length],
- ['Solicitudes',q.length],
- ['Pendientes',q.filter(x=>x.status==='pending').length],
- ['Boletos aprobados',q.filter(x=>x.status==='approved').reduce((a,x)=>a+(x.numbers||[]).length,0)]
- ].map(x=>`<div class="stat"><small>${x[0]}</small><strong>${x[1].toLocaleString('es-DO')}</strong></div>`).join('');
+function openRaffleRequests(id){selectedRaffleId=id;const r=getRaffles().find(x=>x.id===id);if(!r)return;$('selectedRaffleName').textContent=r.name;$('requestPageTitle').textContent='Solicitudes de '+r.name;$('requestFilter').value='all';openPage('requestsPage');renderRequests()}
+function renderHome(){
+ const active=getRaffles().filter(r=>r.active!==false);
+ const featured=active[0];
+ if(!featured){$('featuredRaffle').innerHTML='<div class="hero-card"><div class="no-image">BELTRESOLUTION</div><div class="hero-title">No hay rifas activas</div></div>';$('otherRaffles').innerHTML='';return}
+ $('featuredRaffle').innerHTML=`<article class="hero-card">
+  ${featured.image?`<img class="hero-image" src="${esc(featured.image)}" alt="${esc(featured.name)}" onerror="this.style.display='none'">`:'<div class="no-image">BELTRESOLUTION</div>'}
+  <div class="hero-shade"></div>
+  <div class="hero-actions"><button class="details-btn" onclick="openRaffleRequests('${esc(featured.id)}')">VER DETALLES ↗</button></div>
+  <button class="hero-title" onclick="openRaffleRequests('${esc(featured.id)}')"><span>★</span>${esc(featured.name)}</button>
+ </article>`;
+ $('otherRaffles').innerHTML=active.slice(1).map(r=>`<article class="raffle-card">
+  ${r.image?`<img src="${esc(r.image)}" alt="${esc(r.name)}" onerror="this.style.display='none'">`:''}
+  <div class="raffle-card-body"><h3>${esc(r.name)}</h3><div class="raffle-meta">Precio por boleto: ${money(r.price)}<br>Vendidos: ${soldCount(r)} / ${Number(r.totalNumbers||0)}<br>Sorteo: ${esc(r.drawDate||'Fecha pendiente')}</div><button class="btn" onclick="openRaffleRequests('${esc(r.id)}')">VER SOLICITUDES ↗</button></div>
+ </article>`).join('');
 }
-function renderRecent(){
- const q=getRequests().slice(0,6);
- $('recentRequests').innerHTML=q.length?tableRequests(q):'<p class="hint">Todavía no hay solicitudes.</p>';
-}
-function renderRaffles(){
- const a=getRaffles();
- $('raffleTable').innerHTML=a.length?`<div class="tablewrap"><table><thead><tr><th>Rifa</th><th>Precio</th><th>Boletos vendidos</th><th>Fecha sorteo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
- ${a.map(r=>`<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.id)}</small></td><td>${money(r.price)}</td><td>${soldCount(r)} / ${Number(r.totalNumbers||0)}</td><td>${esc(r.drawDate||'—')}</td><td><span class="pill">${r.active?'Activa':'Inactiva'}</span></td><td><div class="actions">
- <button class="btn light" onclick="editRaffle('${esc(r.id)}')">Editar</button>
- <button class="btn light" onclick="toggleRaffle('${esc(r.id)}')">${r.active?'Desactivar':'Activar'}</button>
- <button class="btn red" onclick="deleteRaffle('${esc(r.id)}')">Eliminar</button>
- </div></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">No hay rifas registradas.</p>';
- $('winRaffle').innerHTML=a.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
-}
-function openRaffle(r=null){
- $('raffleModalTitle').textContent=r?'Editar rifa':'Crear rifa';
- $('rId').value=r?.id||'';$('rName').value=r?.name||'';
- $('rPrice').value=r?.price??100;$('rTotal').value=r?.totalNumbers??1000;
- $('rDate').value=(r?.drawDate&&/^\d{4}-\d{2}-\d{2}$/.test(r.drawDate))?r.drawDate:'';
- $('rPrize').value=r?.specialPrize||'';
- $('rSpecial').value=(r?.specialNumbers||[]).join(', ');
- $('rDescription').value=r?.description||'';
- $('rImageUrl').value=r?.image||'';$('rImageFile').value='';
- $('rActive').checked=r?.active!==false;
- $('packageEditor').innerHTML='';
- (r?.packages||[]).forEach(p=>addPackageRow(p.count,p.price));
- $('raffleModal').classList.add('open');
-}
-function editRaffle(id){openRaffle(getRaffles().find(r=>r.id===id))}
-function addPackageRow(count='',price=''){
- const row=document.createElement('div');
- row.className='package-row';
- row.innerHTML=`<input type="number" min="1" placeholder="Cantidad boletos"><input type="number" min="0" placeholder="Precio RD$"><button class="btn red">Quitar</button>`;
- row.children[0].value=count;row.children[1].value=price;
- row.querySelector('button').onclick=()=>row.remove();
- $('packageEditor').appendChild(row);
-}
-function saveRaffle(){
- const name=$('rName').value.trim(),price=Number($('rPrice').value),total=Number($('rTotal').value);
- if(!name||price<=0||total<1){alert('Completa nombre, precio y total de boletos.');return}
- const old=getRaffles(),id=$('rId').value||('rifa-'+Date.now()),existing=old.find(x=>x.id===id);
- const packages=[...$('packageEditor').querySelectorAll('.package-row')].map(row=>({
-  id:'pack-'+Math.random().toString(36).slice(2,9),
-  count:Number(row.children[0].value),price:Number(row.children[1].value)
- })).filter(x=>x.count>0&&x.price>=0);
- const file=$('rImageFile').files[0];
- const save=image=>{
-  const obj={...(existing||{}),id,name,price,totalNumbers:total,
-   drawDate:$('rDate').value||'Fecha pendiente',
-   specialPrize:$('rPrize').value.trim(),
-   specialNumbers:$('rSpecial').value.split(',').map(x=>x.trim()).filter(Boolean),
-   description:$('rDescription').value.trim(),
-   image:image||$('rImageUrl').value.trim()||existing?.image||'',
-   active:$('rActive').checked,packages,
-   soldNumbers:existing?.soldNumbers||[],sold:existing?.sold||0
-  };
-  const idx=old.findIndex(x=>x.id===id);
-  if(idx>=0)old[idx]=obj;else old.unshift(obj);
-  write(K.r,old);closeModal('raffleModal');refreshAll();
- };
- if(file){
-  if(file.size>1500000){alert('La imagen no puede superar 1.5 MB.');return}
-  const fr=new FileReader();fr.onload=()=>save(fr.result);fr.readAsDataURL(file);
- }else save($('rImageUrl').value.trim()||existing?.image);
-}
-function toggleRaffle(id){
- const a=getRaffles(),r=a.find(x=>x.id===id);
- if(r){r.active=!r.active;write(K.r,a);refreshAll()}
-}
-function deleteRaffle(id){
- if(!confirm('¿Eliminar esta rifa? Las solicitudes existentes se conservarán.'))return;
- write(K.r,getRaffles().filter(x=>x.id!==id));refreshAll();
-}
-
 function statusLabel(s){return({pending:'Pendiente',approved:'Aprobada',rejected:'Rechazada',cancelled:'Cancelada'})[s]||s}
-function tableRequests(q){
- return `<div class="tablewrap"><table><thead><tr><th>Solicitud / Cliente</th><th>Rifa</th><th>Total</th><th>Boletos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
- ${q.map(x=>`<tr><td><b>${esc(x.id)}</b><br>${esc(x.name)}<br><small>${esc(x.phone)}</small></td><td>${esc(x.raffleName)}</td><td>${money(x.amount)}</td><td>${(x.numbers||[]).length}</td><td><span class="pill ${esc(x.status)}">${statusLabel(x.status)}</span></td><td><div class="actions">
- <button class="btn light" onclick="viewRequest('${esc(x.id)}')">Ver</button>
- ${x.status==='pending'?`<button class="btn green" onclick="approveRequest('${esc(x.id)}')">Aprobar</button><button class="btn red" onclick="setRequestStatus('${esc(x.id)}','rejected')">Rechazar</button>`:''}
- ${x.status!=='cancelled'?`<button class="btn light" onclick="setRequestStatus('${esc(x.id)}','cancelled')">Cancelar</button>`:''}
- <button class="btn red" onclick="deleteRequest('${esc(x.id)}')">Eliminar</button>
- </div></td></tr>`).join('')}</tbody></table></div>`;
-}
 function renderRequests(){
- const f=$('requestFilter')?.value||'all';
- const q=getRequests().filter(x=>f==='all'||x.status===f);
- $('requestTable').innerHTML=q.length?tableRequests(q):'<p class="hint">No hay solicitudes para este filtro.</p>';
+ const all=getRequests().filter(x=>x.raffleId===selectedRaffleId);
+ const f=$('requestFilter').value;
+ const q=all.filter(x=>f==='all'||x.status===f);
+ const count=s=>all.filter(x=>x.status===s).length;
+ $('requestSummary').innerHTML=`<div class="summary"><small>Total solicitudes</small><b>${all.length}</b></div><div class="summary"><small>Pendientes</small><b>${count('pending')}</b></div><div class="summary"><small>Aprobadas</small><b>${count('approved')}</b></div>`;
+ $('requestTable').innerHTML=q.length?tableRequests(q):'<p class="muted">Esta rifa todavía no tiene solicitudes para este filtro.</p>';
 }
-function getNumberSet(raffleId,excludeRequestId=''){
- const q=getRequests(),set=new Set();
- q.filter(x=>x.raffleId===raffleId&&x.id!==excludeRequestId&&(x.status==='approved'||x.status==='pending'))
- .forEach(x=>(x.numbers||[]).forEach(n=>set.add(String(n))));
- const r=getRaffles().find(x=>x.id===raffleId);
- (r?.soldNumbers||[]).forEach(n=>set.add(String(n)));
- return set;
-}
+function tableRequests(q){return `<div class="tablewrap"><table><thead><tr><th>Solicitud / Cliente</th><th>Total</th><th>Boletos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${q.map(x=>`<tr><td><b>${esc(x.id)}</b><br>${esc(x.name)}<br><small>${esc(x.phone)}</small></td><td>${money(x.amount)}</td><td>${(x.numbers||[]).length}</td><td><span class="pill ${esc(x.status)}">${statusLabel(x.status)}</span></td><td><div class="actions"><button class="btn dark" onclick="viewRequest('${esc(x.id)}')">Ver</button>${x.status==='pending'?`<button class="btn green" onclick="approveRequest('${esc(x.id)}')">Aprobar</button><button class="btn red" onclick="setRequestStatus('${esc(x.id)}','rejected')">Rechazar</button>`:''}${x.status!=='cancelled'?`<button class="btn dark" onclick="setRequestStatus('${esc(x.id)}','cancelled')">Cancelar</button>`:''}<button class="btn red" onclick="deleteRequest('${esc(x.id)}')">Eliminar</button></div></td></tr>`).join('')}</tbody></table></div>`}
+function getNumberSet(raffleId,excludeRequestId=''){const set=new Set();getRequests().filter(x=>x.raffleId===raffleId&&x.id!==excludeRequestId&&(x.status==='approved'||x.status==='pending')).forEach(x=>(x.numbers||[]).forEach(n=>set.add(String(n))));const r=getRaffles().find(a=>a.id===raffleId);(r?.soldNumbers||[]).forEach(n=>set.add(String(n)));return set}
 function approveRequest(id){
- const q=getRequests(),x=q.find(a=>a.id===id);
- if(!x||x.status!=='pending')return;
- const rr=getRaffles(),r=rr.find(a=>a.id===x.raffleId);
- if(!r){alert('No se encuentra la rifa asociada.');return}
- const numbers=(x.numbers||[]).map(String);
- if(!numbers.length){alert('Esta solicitud no tiene números asignados.');return}
+ const q=getRequests(),x=q.find(a=>a.id===id);if(!x||x.status!=='pending')return;
+ const rr=getRaffles(),r=rr.find(a=>a.id===x.raffleId);if(!r){alert('No se encuentra la rifa asociada.');return}
+ const numbers=(x.numbers||[]).map(String);if(!numbers.length){alert('Esta solicitud no tiene números asignados.');return}
  if(new Set(numbers).size!==numbers.length){alert('La solicitud contiene números repetidos.');return}
- const occupied=getNumberSet(x.raffleId,x.id);
- if(numbers.some(n=>occupied.has(n))){
-  alert('Uno o más números ya están vendidos o reservados en otra solicitud. Revisa antes de aprobar.');
-  return;
- }
+ if(numbers.some(n=>getNumberSet(x.raffleId,x.id).has(n))){alert('Uno o más números ya están vendidos o reservados.');return}
  if(!confirm('¿Confirmar el pago y marcar los boletos como vendidos?'))return;
- r.soldNumbers=[...new Set([...(r.soldNumbers||[]).map(String),...numbers])];
- r.sold=r.soldNumbers.length;
- x.status='approved';x.approvedAt=new Date().toISOString();
- write(K.r,rr);write(K.q,q);refreshAll();
+ r.soldNumbers=[...new Set([...(r.soldNumbers||[]).map(String),...numbers])];r.sold=r.soldNumbers.length;x.status='approved';x.approvedAt=new Date().toISOString();write(K.r,rr);write(K.q,q);refreshAll();
 }
-function releaseNumbers(request,raffles){
- const r=raffles.find(a=>a.id===request.raffleId);
- if(!r)return;
- const stillApproved=new Set();
- getRequests().filter(x=>x.id!==request.id&&x.raffleId===request.raffleId&&x.status==='approved')
- .forEach(x=>(x.numbers||[]).forEach(n=>stillApproved.add(String(n))));
- const releasing=new Set((request.numbers||[]).map(String));
- r.soldNumbers=(r.soldNumbers||[]).filter(n=>!releasing.has(String(n))||stillApproved.has(String(n)));
- r.sold=r.soldNumbers.length;
-}
-function setRequestStatus(id,status){
- const q=getRequests(),x=q.find(a=>a.id===id);
- if(!x)return;
- if(!['rejected','cancelled'].includes(status))return;
- if(!confirm(`¿Cambiar la solicitud a ${statusLabel(status)}?`))return;
- if(x.status==='approved'){
-  const rr=getRaffles();releaseNumbers(x,rr);write(K.r,rr);
- }
- x.status=status;write(K.q,q);refreshAll();
-}
-function deleteRequest(id){
- const q=getRequests(),x=q.find(a=>a.id===id);
- if(!x)return;
- if(!confirm('¿Eliminar esta solicitud?'))return;
- if(x.status==='approved'){
-  const rr=getRaffles();releaseNumbers(x,rr);write(K.r,rr);
- }
- write(K.q,q.filter(a=>a.id!==id));refreshAll();
-}
+function releaseNumbers(request,raffles){const r=raffles.find(a=>a.id===request.raffleId);if(!r)return;const approved=new Set();getRequests().filter(x=>x.id!==request.id&&x.raffleId===request.raffleId&&x.status==='approved').forEach(x=>(x.numbers||[]).forEach(n=>approved.add(String(n))));const releasing=new Set((request.numbers||[]).map(String));r.soldNumbers=(r.soldNumbers||[]).filter(n=>!releasing.has(String(n))||approved.has(String(n)));r.sold=r.soldNumbers.length}
+function setRequestStatus(id,status){const q=getRequests(),x=q.find(a=>a.id===id);if(!x||!['rejected','cancelled'].includes(status))return;if(!confirm(`¿Cambiar la solicitud a ${statusLabel(status)}?`))return;if(x.status==='approved'){const rr=getRaffles();releaseNumbers(x,rr);write(K.r,rr)}x.status=status;write(K.q,q);refreshAll()}
+function deleteRequest(id){const q=getRequests(),x=q.find(a=>a.id===id);if(!x||!confirm('¿Eliminar esta solicitud?'))return;if(x.status==='approved'){const rr=getRaffles();releaseNumbers(x,rr);write(K.r,rr)}write(K.q,q.filter(a=>a.id!==id));refreshAll()}
 function viewRequest(id){
- const x=getRequests().find(a=>a.id===id);
- if(!x)return;
+ const x=getRequests().find(a=>a.id===id&&a.raffleId===selectedRaffleId);if(!x)return;
  let receipt='No se adjuntó comprobante.';
- if(x.receiptData){
-  receipt=x.receiptType==='application/pdf'
-   ?`<a href="${esc(x.receiptData)}" target="_blank" rel="noopener">Abrir comprobante PDF</a>`
-   :`<img class="receipt" src="${esc(x.receiptData)}" alt="Comprobante">`;
- }
- $('requestDetail').innerHTML=`<p><b>${esc(x.name)}</b> · ${esc(x.phone)}</p>
- <p>Rifa: ${esc(x.raffleName)}<br>Solicitud: ${esc(x.id)}<br>
- Correo: ${esc(x.email||'—')}<br>Método: ${esc(x.bank||'—')}<br>
- Importe: ${money(x.amount)}<br>Boletos: ${esc((x.numbers||[]).join(', '))}<br>
- Estado: ${statusLabel(x.status)}</p><div class="box">${receipt}</div>
- ${x.status==='pending'?`<button class="btn green" onclick="approveRequest('${esc(x.id)}');closeModal('requestModal')">Aprobar pago</button>
- <button class="btn red" onclick="setRequestStatus('${esc(x.id)}','rejected');closeModal('requestModal')">Rechazar</button>`:''}`;
+ if(x.receiptData)receipt=x.receiptType==='application/pdf'?`<a style="color:#ffdf70" href="${esc(x.receiptData)}" target="_blank" rel="noopener">Abrir comprobante PDF</a>`:`<img class="receipt" src="${esc(x.receiptData)}" alt="Comprobante">`;
+ $('requestDetail').innerHTML=`<p><b>${esc(x.name)}</b> · ${esc(x.phone)}</p><p>Rifa: ${esc(x.raffleName)}<br>Solicitud: ${esc(x.id)}<br>Correo: ${esc(x.email||'—')}<br>Método: ${esc(x.bank||'—')}<br>Importe: ${money(x.amount)}<br>Boletos: ${esc((x.numbers||[]).join(', '))}<br>Estado: ${statusLabel(x.status)}</p><div class="panel">${receipt}</div>${x.status==='pending'?`<button class="btn green" onclick="approveRequest('${esc(x.id)}');closeModal('requestModal')">Aprobar pago</button> <button class="btn red" onclick="setRequestStatus('${esc(x.id)}','rejected');closeModal('requestModal')">Rechazar</button>`:''}`;
  $('requestModal').classList.add('open');
 }
 
-function loadBanks(){
- let p=read(K.p,[]);
- if(!Array.isArray(p))p=Object.entries(p||{}).map(([name,v])=>({id:name,name,account:v.account||'',holder:v.holder||'',instructions:v.instructions||'',active:true}));
- return p;
+function renderRaffles(){const a=getRaffles();$('raffleTable').innerHTML=a.length?`<div class="tablewrap"><table><thead><tr><th>Rifa</th><th>Precio</th><th>Vendidos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${a.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${money(r.price)}</td><td>${soldCount(r)} / ${Number(r.totalNumbers||0)}</td><td><span class="pill">${r.active?'Activa':'Inactiva'}</span></td><td><div class="actions"><button class="btn dark" onclick="editRaffle('${esc(r.id)}')">Editar</button><button class="btn dark" onclick="toggleRaffle('${esc(r.id)}')">${r.active?'Desactivar':'Activar'}</button><button class="btn red" onclick="deleteRaffle('${esc(r.id)}')">Eliminar</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No hay rifas registradas.</p>';$('winRaffle').innerHTML=a.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}
+function openRaffle(r=null){$('raffleModalTitle').textContent=r?'Editar rifa':'Crear rifa';$('rId').value=r?.id||'';$('rName').value=r?.name||'';$('rPrice').value=r?.price??100;$('rTotal').value=r?.totalNumbers??1000;$('rDate').value=(r?.drawDate&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.drawDate))?r.drawDate:'';$('rPrize').value=r?.specialPrize||'';$('rSpecial').value=(r?.specialNumbers||[]).join(', ');$('rDescription').value=r?.description||'';$('rImageUrl').value=r?.image||'';$('rImageFile').value='';$('rActive').checked=r?.active!==false;$('packageEditor').innerHTML='';(r?.packages||[]).forEach(p=>addPackageRow(p.count,p.price));$('raffleModal').classList.add('open')}
+function editRaffle(id){openRaffle(getRaffles().find(r=>r.id===id))}
+function addPackageRow(count='',price=''){const row=document.createElement('div');row.className='package-row';row.innerHTML='<input type="number" min="1" placeholder="Cantidad de boletos"><input type="number" min="0" placeholder="Precio RD$"><button class="btn red">Quitar</button>';row.children[0].value=count;row.children[1].value=price;row.querySelector('button').onclick=()=>row.remove();$('packageEditor').appendChild(row)}
+function saveRaffle(){
+ const name=$('rName').value.trim(),price=Number($('rPrice').value),total=Number($('rTotal').value);if(!name||price<=0||total<1){alert('Completa nombre, precio y total de boletos.');return}
+ const old=getRaffles(),id=$('rId').value||'rifa-'+Date.now(),existing=old.find(x=>x.id===id);
+ const packages=[...$('packageEditor').querySelectorAll('.package-row')].map(row=>({id:'pack-'+Math.random().toString(36).slice(2,9),count:Number(row.children[0].value),price:Number(row.children[1].value)})).filter(x=>x.count>0&&x.price>=0);
+ const file=$('rImageFile').files[0];const save=image=>{const obj={...(existing||{}),id,name,price,totalNumbers:total,drawDate:$('rDate').value||'Fecha pendiente',specialPrize:$('rPrize').value.trim(),specialNumbers:$('rSpecial').value.split(',').map(x=>x.trim()).filter(Boolean),description:$('rDescription').value.trim(),image:image||$('rImageUrl').value.trim()||existing?.image||'',active:$('rActive').checked,packages,soldNumbers:existing?.soldNumbers||[],sold:existing?.sold||0};const idx=old.findIndex(x=>x.id===id);if(idx>=0)old[idx]=obj;else old.unshift(obj);write(K.r,old);closeModal('raffleModal');refreshAll()};
+ if(file){if(file.size>1500000){alert('La imagen no puede superar 1.5 MB.');return}const fr=new FileReader();fr.onload=()=>save(fr.result);fr.readAsDataURL(file)}else save($('rImageUrl').value.trim()||existing?.image)
 }
-function renderBanks(){
- const p=loadBanks();
- $('bankEditor').innerHTML=p.map(b=>`<div class="box bank-row">
- <input placeholder="Nombre del banco" value="${esc(b.name)}">
- <input placeholder="Número de cuenta" value="${esc(b.account)}">
- <input placeholder="Titular" value="${esc(b.holder)}">
- <input placeholder="Instrucciones (opcional)" value="${esc(b.instructions)}">
- <label><input type="checkbox" ${b.active!==false?'checked':''}> Activo</label>
- <button class="btn red" onclick="this.parentElement.remove()">Eliminar</button>
- </div>`).join('');
-}
-function addBank(){
- const row=document.createElement('div');row.className='box bank-row';
- row.innerHTML=`<input placeholder="Nombre del banco"><input placeholder="Número de cuenta"><input placeholder="Titular"><input placeholder="Instrucciones (opcional)"><label><input type="checkbox" checked> Activo</label><button class="btn red">Eliminar</button>`;
- row.querySelector('button').onclick=()=>row.remove();
- $('bankEditor').appendChild(row);
-}
-function saveBanks(){
- const p=[...$('bankEditor').querySelectorAll('.bank-row')].map((r,i)=>({
-  id:'bank-'+i,name:r.children[0].value.trim(),
-  account:r.children[1].value.trim(),holder:r.children[2].value.trim(),
-  instructions:r.children[3].value.trim(),
-  active:r.children[4].querySelector('input').checked
- })).filter(x=>x.name);
- write(K.p,p);alert('Métodos de pago guardados.');refreshAll();
-}
+function toggleRaffle(id){const a=getRaffles(),r=a.find(x=>x.id===id);if(r){r.active=!r.active;write(K.r,a);refreshAll()}}
+function deleteRaffle(id){if(!confirm('¿Eliminar esta rifa? Las solicitudes existentes se conservarán.'))return;write(K.r,getRaffles().filter(x=>x.id!==id));refreshAll()}
 
+function loadBanks(){let p=read(K.p,[]);if(!Array.isArray(p))p=Object.entries(p||{}).map(([name,v])=>({id:name,name,account:v.account||'',holder:v.holder||'',instructions:v.instructions||'',active:true}));return p}
+function renderBanks(){const p=loadBanks();$('bankEditor').innerHTML=p.map(b=>`<div class="panel bank-row"><input placeholder="Nombre del banco" value="${esc(b.name)}"><input placeholder="Número de cuenta" value="${esc(b.account)}"><input placeholder="Titular" value="${esc(b.holder)}"><input placeholder="Instrucciones" value="${esc(b.instructions)}"><label><input type="checkbox" ${b.active!==false?'checked':''}> Activo</label><button class="btn red" onclick="this.parentElement.remove()">Eliminar</button></div>`).join('')}
+function addBank(){const row=document.createElement('div');row.className='panel bank-row';row.innerHTML='<input placeholder="Nombre del banco"><input placeholder="Número de cuenta"><input placeholder="Titular"><input placeholder="Instrucciones"><label><input type="checkbox" checked> Activo</label><button class="btn red">Eliminar</button>';row.querySelector('button').onclick=()=>row.remove();$('bankEditor').appendChild(row)}
+function saveBanks(){const p=[...$('bankEditor').querySelectorAll('.bank-row')].map((r,i)=>({id:'bank-'+i,name:r.children[0].value.trim(),account:r.children[1].value.trim(),holder:r.children[2].value.trim(),instructions:r.children[3].value.trim(),active:r.children[4].querySelector('input').checked})).filter(x=>x.name);write(K.p,p);alert('Métodos de pago guardados.')}
 function saveWinner(){
- const name=$('winName').value.trim(),raffleId=$('winRaffle').value,
- number=$('winNumber').value.trim(),file=$('winImage').files[0];
- if(!name||!raffleId||!number){alert('Completa nombre, rifa y número ganador.');return}
- const raffle=getRaffles().find(x=>x.id===raffleId);
- const save=image=>{
-  const w=getWinners();
-  w.push({id:'WIN-'+Date.now(),name,raffleId,raffleName:raffle?.name||'',number,image:image||'',createdAt:new Date().toISOString()});
-  write(K.w,w);$('winName').value='';$('winNumber').value='';$('winImage').value='';
-  renderWinners();alert('Ganador registrado.');
- };
- if(file){
-  if(file.size>1500000){alert('La foto no puede superar 1.5 MB.');return}
-  const fr=new FileReader();fr.onload=()=>save(fr.result);fr.readAsDataURL(file);
- }else save('');
+ const name=$('winName').value.trim(),raffleId=$('winRaffle').value,number=$('winNumber').value.trim(),file=$('winImage').files[0];if(!name||!raffleId||!number){alert('Completa nombre, rifa y número ganador.');return}
+ const raffle=getRaffles().find(x=>x.id===raffleId);const save=image=>{const w=getWinners();w.push({id:'WIN-'+Date.now(),name,raffleId,raffleName:raffle?.name||'',number,image:image||'',createdAt:new Date().toISOString()});write(K.w,w);$('winName').value='';$('winNumber').value='';$('winImage').value='';renderWinners();alert('Ganador registrado.')};
+ if(file){if(file.size>1500000){alert('La foto no puede superar 1.5 MB.');return}const fr=new FileReader();fr.onload=()=>save(fr.result);fr.readAsDataURL(file)}else save('')
 }
-function renderWinners(){
- const w=getWinners();
- $('winnerTable').innerHTML=w.length?`<div class="tablewrap"><table><thead><tr><th>Ganador</th><th>Rifa</th><th>Número</th><th></th></tr></thead><tbody>
- ${w.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.raffleName)}</td><td>${esc(x.number)}</td><td><button class="btn red" onclick="deleteWinner('${esc(x.id)}')">Eliminar</button></td></tr>`).join('')}
- </tbody></table></div>`:'<p class="hint">No hay ganadores registrados.</p>';
-}
-function deleteWinner(id){
- if(confirm('¿Eliminar este ganador?')){write(K.w,getWinners().filter(x=>x.id!==id));renderWinners()}
-}
-function setupNumberSelect(){
- const a=getRaffles(),select=$('numberRaffle'),previous=select.value;
- select.innerHTML=a.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
- if(a.some(r=>r.id===previous))select.value=previous;
- renderNumbers();
-}
-function renderNumbers(){
- const a=getRaffles(),r=a.find(x=>x.id===$('numberRaffle').value)||a[0];
- if(!r){$('numbersInfo').textContent='No hay rifas.';return}
- const approved=getRequests().filter(x=>x.raffleId===r.id&&x.status==='approved');
- const pending=getRequests().filter(x=>x.raffleId===r.id&&x.status==='pending');
- const sold=new Set([...(r.soldNumbers||[]).map(String)]);
- const reserved=pending.flatMap(x=>x.numbers||[]).map(String);
- const available=Math.max(0,Number(r.totalNumbers||0)-sold.size-reserved.length);
- $('numbersInfo').innerHTML=`<p><b>${esc(r.name)}</b> · ${Number(r.totalNumbers||0)} números</p>
- <p>Vendidos: <b>${sold.size}</b> · Pendientes/reservados: <b>${reserved.length}</b> · Disponibles aproximados: <b>${available}</b></p>
- <div class="hint">Los pendientes se reservan; los aprobados se consideran vendidos. Al rechazar o cancelar una solicitud se liberan sus números.</div>
- <div class="box"><b>Últimos boletos aprobados</b><p>${approved.flatMap(x=>x.numbers||[]).slice(-80).map(n=>`<span class="pill approved">${esc(n)}</span>`).join(' ')||'Ninguno todavía'}</p></div>
- <div class="box"><b>Boletos pendientes</b><p>${reserved.slice(0,100).map(n=>`<span class="pill pending">${esc(n)}</span>`).join(' ')||'Ninguno'}</p></div>`;
-}
-
+function renderWinners(){const w=getWinners();$('winnerTable').innerHTML=w.length?`<div class="tablewrap"><table><thead><tr><th>Foto</th><th>Ganador</th><th>Rifa</th><th>Número</th><th></th></tr></thead><tbody>${w.map(x=>`<tr><td>${x.image?`<img class="winner-list" src="${esc(x.image)}" alt="">`:'—'}</td><td>${esc(x.name)}</td><td>${esc(x.raffleName)}</td><td>${esc(x.number)}</td><td><button class="btn red" onclick="deleteWinner('${esc(x.id)}')">Eliminar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No hay ganadores registrados.</p>'}
+function deleteWinner(id){if(confirm('¿Eliminar este ganador?')){write(K.w,getWinners().filter(x=>x.id!==id));renderWinners()}}
 function closeModal(id){$(id).classList.remove('open')}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
-function exportData(){
- const data={raffles:getRaffles(),requests:getRequests(),payments:loadBanks(),winners:getWinners()};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='respaldo-beltresolution.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function importData(e){
- const file=e.target.files[0];if(!file)return;
- const fr=new FileReader();
- fr.onload=()=>{
-  try{
-   const d=JSON.parse(fr.result);
-   if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;
-   if(Array.isArray(d.raffles))write(K.r,d.raffles);
-   if(Array.isArray(d.requests))write(K.q,d.requests);
-   if(Array.isArray(d.payments))write(K.p,d.payments);
-   if(Array.isArray(d.winners))write(K.w,d.winners);
-   refreshAll();alert('Respaldo importado.');
-  }catch(e){alert('El archivo JSON no es válido.')}
-  finally{e.target.value=''}
- };
- fr.readAsText(file);
-}
-function clearAll(){
- if(!confirm('¿Seguro que deseas borrar todas las rifas, solicitudes, bancos y ganadores de este navegador?'))return;
- Object.values(K).forEach(k=>localStorage.removeItem(k));
- refreshAll();
-}
-window.addEventListener('storage',refreshAll);
-window.addEventListener('focus',refreshAll);
-if(channel)channel.onmessage=refreshAll;
+function exportData(){const data={raffles:getRaffles(),requests:getRequests(),payments:loadBanks(),winners:getWinners()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='respaldo-beltresolution.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function importData(e){const file=e.target.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;if(Array.isArray(d.raffles))write(K.r,d.raffles);if(Array.isArray(d.requests))write(K.q,d.requests);if(Array.isArray(d.payments))write(K.p,d.payments);if(Array.isArray(d.winners))write(K.w,d.winners);refreshAll();alert('Respaldo importado.')}catch(err){alert('El archivo JSON no es válido.')}finally{e.target.value=''}};fr.readAsText(file)}
+function clearAll(){if(!confirm('¿Seguro que deseas borrar todas las rifas, solicitudes, bancos y ganadores de este navegador?'))return;Object.values(K).forEach(k=>localStorage.removeItem(k));selectedRaffleId='';refreshAll();openPage('homePage')}
+window.addEventListener('storage',refreshAll);window.addEventListener('focus',refreshAll);if(channel)channel.onmessage=refreshAll;
 </script>
 </body>
 </html>
